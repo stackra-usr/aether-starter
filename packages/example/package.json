@@ -2,19 +2,66 @@
   "name": "@example/commerce",
   "version": "0.0.1",
   "private": true,
+  "description": "Example commerce domain package.",
+  "license": "MIT",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "sideEffects": false,
+  "imports": {
+    "#core/*": [
+      "./src/core/*",
+      "./src/core/*.ts",
+      "./src/core/*/index.ts"
+    ],
+    "#types/*": [
+      "./src/types/*",
+      "./src/types/*.ts",
+      "./src/types/*/index.ts"
+    ]
+  },
+  "exports": {
+    ".": {
+      "@aether/source": "./src/core/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./types": {
+      "@aether/source": "./src/types/index.ts",
+      "types": "./dist/types.d.mts",
+      "default": "./dist/types.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint .",
+    "test": "vitest run",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "clean": "rm -rf dist coverage .turbo"
+  },
   "dependencies": {
     "@aether/core": "*"
   },
   "devDependencies": {
+    "@aether/tsdown-config": "*",
     "@aether/typescript-config": "*",
     "@aether/vitest-config": "*",
+    "oxfmt": "^0.16.0",
+    "oxlint": "^0.16.0",
+    "tsdown": "^0.14.0",
     "typescript": "^5.8.0",
     "vitest": "^3.0.0"
   },
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest"
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "aether": {
+    "kind": "package",
+    "tier": "domain",
+    "category": "commerce",
+    "summary": "Example commerce domain with shipping rule and quote page."
   }
 }

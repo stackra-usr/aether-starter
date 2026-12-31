@@ -1,3 +1,2 @@
-export { ShippingRule } from "./shipping.rule";
-export { QuotePage } from "./quote.page";
+export * from "./core";
 export type * from "./types";

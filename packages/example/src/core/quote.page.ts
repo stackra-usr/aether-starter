@@ -1,5 +1,5 @@
 import { define } from "@aether/core";
-import type { QuotePageProps } from "./types";
+import type { QuotePageProps } from "#types/quote.type";
 
 /**
  * Quote page.

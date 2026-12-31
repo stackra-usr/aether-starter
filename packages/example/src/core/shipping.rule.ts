@@ -1,5 +1,5 @@
 import { define, ok } from "@aether/core";
-import type { ShippingInput, ShippingResult } from "./types";
+import type { ShippingInput, ShippingResult } from "#types/shipping.type";
 
 /**
  * Shipping rule.
