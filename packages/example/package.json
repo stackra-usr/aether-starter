@@ -9,9 +9,12 @@
   },
   "devDependencies": {
     "@aether/typescript-config": "*",
-    "typescript": "^5.8.0"
+    "@aether/vitest-config": "*",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest"
   }
 }

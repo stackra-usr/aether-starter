@@ -9,15 +9,19 @@
     "dev": "pnpm --filter @example/app dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint",
-    "test": "turbo run test",
+    "lint": "oxlint",
+    "test": "vitest",
     "clean": "turbo run clean && rm -rf node_modules .turbo",
     "check": "pnpm typecheck && pnpm lint"
   },
   "devDependencies": {
+    "@aether/oxlint-config": "*",
     "@aether/typescript-config": "*",
+    "@aether/vitest-config": "*",
+    "oxlint": "^0.16.0",
     "turbo": "^2.5.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
   },
   "license": "MIT",
   "author": "Aether"
