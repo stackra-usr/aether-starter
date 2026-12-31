@@ -1,9 +1,18 @@
+/**
+ * Invoices page.
+ * Lists all invoices.
+ */
 import { define } from "@aether/core";
 import type { Invoice } from "#contracts/invoice.contract";
 
 export const InvoicesPage = define.page({
   route: "/invoices",
   intent: "List invoices.",
+  /**
+   * Render the invoices list.
+   * @param invoices - Array of invoices to display.
+   * @returns Schema tree for the page.
+   */
   view(invoices: Invoice[]) {
     return {
       type: "column",

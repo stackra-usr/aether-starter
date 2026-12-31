@@ -1,9 +1,18 @@
+/**
+ * Login page.
+ * User authentication form.
+ */
 import { define } from "@aether/core";
 import type { LoginInput } from "#contracts/user.contract";
 
 export const LoginPage = define.page({
   route: "/login",
   intent: "User login.",
+  /**
+   * Render the login form.
+   * @param state - Current form state.
+   * @returns Schema tree for the page.
+   */
   view(state: Partial<LoginInput>) {
     return {
       type: "column",

@@ -1,8 +1,7 @@
+/**
+ * Aether starter configuration.
+ * Declares the project name and default settings.
+ */
 export default {
-  packages: ["@starter/commerce"],
-  targets: {
-    web: { hosts: ["hosts/web"] },
-    desktop: { hosts: ["hosts/desktop"] },
-    mobile: { hosts: ["hosts/mobile"] },
-  },
+  name: "aether-starter",
 };
