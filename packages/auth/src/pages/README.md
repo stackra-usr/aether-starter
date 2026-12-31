@@ -1,0 +1,3 @@
+# Pages
+
+Auth pages.

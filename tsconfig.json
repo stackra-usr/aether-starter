@@ -3,6 +3,8 @@
   "include": [],
   "references": [
     { "path": "packages/commerce" },
+    { "path": "packages/auth" },
+    { "path": "packages/billing" },
     { "path": "apps/example" }
   ]
 }

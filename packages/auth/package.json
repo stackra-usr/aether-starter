@@ -1,0 +1,25 @@
+{
+  "name": "@example/auth",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Auth domain: login, users, sessions.",
+  "keywords": ["auth", "aether", "example"],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#contracts/*": ["./src/contracts/*", "./src/contracts/*.ts"],
+    "#pages/*": ["./src/pages/*", "./src/pages/*.ts"],
+    "#rules/*": ["./src/rules/*", "./src/rules/*.ts"],
+    "#queries/*": ["./src/queries/*", "./src/queries/*.ts"],
+    "#widgets/*": ["./src/widgets/*", "./src/widgets/*.ts"]
+  },
+  "exports": {
+    ".": { "@aether/source": "./src/index.ts", "types": "./dist/index.d.mts", "default": "./dist/index.mjs" },
+    "./contracts": { "@aether/source": "./src/contracts/index.ts", "types": "./dist/contracts.d.mts", "default": "./dist/contracts.mjs" }
+  },
+  "scripts": { "build": "tsdown", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "dependencies": { "@aether/core": "*" },
+  "devDependencies": { "@aether/typescript-config": "*", "typescript": "^5.8.0" },
+  "aether": { "kind": "package", "tier": "domain", "category": "auth", "summary": "Auth domain with login, users, and sessions." }
+}

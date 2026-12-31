@@ -1,7 +1,11 @@
 # Packages
 
-Demo packages.
+Demo domain packages.
 
-| Package | Archetype | Kind folders |
-|---------|-----------|--------------|
-| `commerce/` | domain | contracts, pages, rules, queries, widgets |
+| Package | Category | Features |
+|---------|----------|----------|
+| `commerce/` | commerce | shipping, orders, quotes |
+| `auth/` | auth | login, users, sessions |
+| `billing/` | billing | invoices, payments |
+
+Each package has kind folders: `contracts/`, `pages/`, `rules/`, `queries/`, `widgets/`.
