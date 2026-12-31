@@ -8,10 +8,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@aether/host-web": "workspace:*",
+    "@aether/host-web": "*",
     "@example/commerce": "workspace:*"
   },
   "devDependencies": {
+    "@aether/typescript-config": "*",
     "typescript": "^5.8.0"
   }
 }

@@ -5,9 +5,10 @@
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "dependencies": {
-    "@aether/core": "workspace:*"
+    "@aether/core": "*"
   },
   "devDependencies": {
+    "@aether/typescript-config": "*",
     "typescript": "^5.8.0"
   },
   "scripts": {
