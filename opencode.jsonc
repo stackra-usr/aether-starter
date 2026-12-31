@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Aether starter. Import from @aether/*. Do not copy framework code.
+  "instructions": ["AGENTS.md"],
+  "skills": [".opencode/skills"],
+  "permissions": [
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm install*", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm typecheck*", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm dev*", "effect": "allow" },
+    { "action": "shell", "resource": "pnpm build*", "effect": "allow" },
+    { "action": "shell", "resource": "git status*", "effect": "allow" },
+    { "action": "shell", "resource": "git diff*", "effect": "allow" },
+    { "action": "shell", "resource": "git commit*", "effect": "ask" },
+    { "action": "shell", "resource": "git push*", "effect": "ask" }
+  ]
+}
