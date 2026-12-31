@@ -1,0 +1,1266 @@
+// Aether file contract:
+// Purpose: the repo-wide entry carrying the tier dependency rule (docs/constitution/boundaries.md):
+//          a package (packages/<category>/<name>) never imports an app, a service or encore.dev; no service
+//          imports another service's internals or package (./contracts included) and no app imports a service
+//          (ADR 0117, 0260); nothing imports a package's src/ deep path; a package's entries point one way:
+//          contracts, then core, then node/react/native, then testing (ADR 0117, 0294). CI fails on a violation.
+//          `.*/**/services/**` in the package tier group is relative only: a #core/services/... subpath is a
+//          package group, not the tier. Every override also repeats the retired kind-decorator/define* import ban
+//          from base.jsonc (ADR 0294 R6, ADR 0305 r3).
+//          oxlint does not merge one rule across overrides: the LAST matching override's options replace the
+//          earlier ones. So the no-restricted-imports overrides run general → specific and each one repeats the
+//          patterns of the broader ones it narrows (STA-167). Keep that when adding a pattern.
+//          The ORM ban (ADR 0097 decision 2, amended 2026-10-29, aether-288): no file imports @mikro-orm/* except
+//          g@aether/database; g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM
+//          adapters (src/core/orm, whereEncrypted, the re-seal job) the rest. The exemption blocks at the end repeat
+//          each layer's patterns without the ban.
+// Owner: the owner · Secrets: forbidden
+{
+  "extends": ["./node.jsonc"],
+  "overrides": [
+    // Every file: no deep import into a package's src/.
+    {
+      "files": ["**/*.ts", "**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // Services: + another service's internals and another service's package (./contracts included).
+    {
+      "files": ["**/services/**/*.ts", "**/services/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "../*/internal/**",
+                  "../../*/internal/**",
+                  "../*/entities/**",
+                  "../*/db",
+                  "../*/db.ts",
+                ],
+                "message": "A service's internal/, entities/ and db.ts are private. Call it through ~encore/clients or subscribe to its events.ts Topic.",
+              },
+              {
+                "group": ["@*/service-*", "@*/service-*/*", "@*/*-service-*", "@*/*-service-*/*"],
+                "message": "A service never imports another service's package, its ./contracts included. Reach it through its generated client (#aether/clients) or its events (ADR 0117, ADR 0260).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // Apps: + no service package or source (ADR 0003, ADR 0260).
+    {
+      "files": ["**/apps/**/*.ts", "**/apps/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "@*/service-*",
+                  "@*/service-*/*",
+                  "@*/*-service-*",
+                  "@*/*-service-*/*",
+                  ".*/**/services/**",
+                ],
+                "message": "An app never imports a service, its ./contracts included. Call it through the generated client (#aether/clients) or the api-client (ADR 0003, ADR 0260).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // Packages: + no app, service or encore.dev.
+    {
+      "files": ["**/packages/**/*.ts", "**/packages/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // Entry and layer direction (ADR-0004 §1, ADR 0117, ADR 0294): contracts, then core, then node/react/native, then
+    // testing. The direction is enforced here, not in review. core holds both the archetype layer and the v3 entry.
+    {
+      "files": ["**/packages/*/*/src/core/**/*.ts", "**/packages/*/*/src/core/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": [
+                  "#application",
+                  "#application/*",
+                  "#infrastructure",
+                  "#infrastructure/*",
+                  "#presentation",
+                  "#presentation/*",
+                  "#node",
+                  "#node/*",
+                  "#react",
+                  "#react/*",
+                  "#native",
+                  "#native/*",
+                  "#testing",
+                  "#testing/*",
+                  "react",
+                  "react-dom",
+                  "react-native",
+                ],
+                "message": "core is isomorphic domain meaning: it imports no other layer, no runtime entry (node/, react/, native/, testing/) and no host library (ADR-0004 \u00a71, ADR 0117).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      "files": ["**/packages/*/*/src/contracts/**/*.ts", "**/packages/*/*/src/contracts/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": [
+                  "#core",
+                  "#core/*",
+                  "#config",
+                  "#config/*",
+                  "#node",
+                  "#node/*",
+                  "#react",
+                  "#react/*",
+                  "#native",
+                  "#native/*",
+                  "#testing",
+                  "#testing/*",
+                ],
+                "message": "contracts is the leaf entry: types, ports and enums only. It imports no other entry and no host library (ADR 0117, ADR 0294).",
+              },
+              {
+                // A component contract names ReactNode and friends (ADR 0310), so type-only imports of the host
+                // library are allowed; a value import would make contracts carry a runtime dependency.
+                "group": ["react", "react-dom", "react-native"],
+                "allowTypeImports": true,
+                "message": "contracts imports a host library for types only: use `import type` (ADR 0117, ADR 0310).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      "files": [
+        "**/packages/*/*/src/application/**/*.ts",
+        "**/packages/*/*/src/application/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": [
+                  "#infrastructure",
+                  "#infrastructure/*",
+                  "#presentation",
+                  "#presentation/*",
+                  "react",
+                  "react-dom",
+                  "react-native",
+                ],
+                "message": "application imports core only and owns its ports; an adapter or a delivery surface never reaches it (ADR-0004 \u00a71).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      "files": [
+        "**/packages/*/*/src/presentation/**/*.ts",
+        "**/packages/*/*/src/presentation/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["#infrastructure", "#infrastructure/*"],
+                "message": "presentation translates for application and core; it never reaches infrastructure (ADR-0004 \u00a71). Bind adapters in the module.",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      "files": [
+        "**/packages/*/*/src/presentation/native/**/*.ts",
+        "**/packages/*/*/src/presentation/native/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["#infrastructure", "#infrastructure/*"],
+                "message": "presentation translates for application and core; it never reaches infrastructure (ADR-0004 \u00a71). Bind adapters in the module.",
+              },
+              {
+                "group": ["#presentation/web", "#presentation/web/*"],
+                "message": "native composes react, never web (ADR-0004).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      "files": ["**/packages/*/*/src/node/**/*.ts", "**/packages/*/*/src/node/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["#react", "#react/*", "#native", "#native/*", "#testing", "#testing/*"],
+                "message": "node/ is a runtime entry beside react/ and native/: it imports contracts, core and config, never a sibling runtime entry or testing/ (ADR 0117, ADR 0294).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      "files": ["**/packages/*/*/src/react/**/*.ts", "**/packages/*/*/src/react/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["#node", "#node/*", "#native", "#native/*", "#testing", "#testing/*"],
+                "message": "react/ runs in the browser and React Native: it never imports node/, native/ or testing/ (ADR 0004, ADR 0117).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      "files": ["**/packages/*/*/src/native/**/*.ts", "**/packages/*/*/src/native/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["#node", "#node/*", "#testing", "#testing/*", "react-dom", "react-dom/*"],
+                "message": "native/ composes react, never node/, testing/ or react-dom (ADR 0004, ADR 0117).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // Tests and fixtures of a package drive every entry (they import #testing and #core from anywhere): the package
+    // tier rule only. testing/ itself needs no block: it may import every entry, and no production entry imports it.
+    {
+      "files": [
+        "**/packages/*/*/src/*/**/__tests__/**/*.ts",
+        "**/packages/*/*/src/*/**/__tests__/**/*.tsx",
+        "**/packages/*/*/src/*/**/__fixtures__/**/*.ts",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // ORM boundary (ADR 0097 decision 2, amended 2026-10-29): g@aether/database imports @mikro-orm/* freely. Each block repeats its layer's patterns without the ORM ban, because the last matching override wins.
+    {
+      "files": [
+        "**/packages/data/database/src/core/**/*.ts",
+        "**/packages/data/database/src/core/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": [
+                  "#application",
+                  "#application/*",
+                  "#infrastructure",
+                  "#infrastructure/*",
+                  "#presentation",
+                  "#presentation/*",
+                  "#node",
+                  "#node/*",
+                  "#react",
+                  "#react/*",
+                  "#native",
+                  "#native/*",
+                  "#testing",
+                  "#testing/*",
+                  "react",
+                  "react-dom",
+                  "react-native",
+                ],
+                "message": "core is isomorphic domain meaning: it imports no other layer, no runtime entry (node/, react/, native/, testing/) and no host library (ADR-0004 \u00a71, ADR 0117).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/database contracts: the contracts layer rule without the ORM ban.
+    {
+      "files": [
+        "**/packages/data/database/src/contracts/**/*.ts",
+        "**/packages/data/database/src/contracts/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": [
+                  "#core",
+                  "#core/*",
+                  "#config",
+                  "#config/*",
+                  "#node",
+                  "#node/*",
+                  "#react",
+                  "#react/*",
+                  "#native",
+                  "#native/*",
+                  "#testing",
+                  "#testing/*",
+                ],
+                "message": "contracts is the leaf entry: types, ports and enums only. It imports no other entry and no host library (ADR 0117, ADR 0294).",
+              },
+              {
+                "group": ["react", "react-dom", "react-native"],
+                "allowTypeImports": true,
+                "message": "contracts imports a host library for types only: use `import type` (ADR 0117, ADR 0310).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/database node: the node layer rule without the ORM ban.
+    {
+      "files": [
+        "**/packages/data/database/src/node/**/*.ts",
+        "**/packages/data/database/src/node/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["#react", "#react/*", "#native", "#native/*", "#testing", "#testing/*"],
+                "message": "node/ is a runtime entry beside react/ and native/: it imports contracts, core and config, never a sibling runtime entry or testing/ (ADR 0117, ADR 0294).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/database worker: the Workers entry (ADR 0542, the Hyperdrive driver) without the ORM ban.
+    {
+      "files": [
+        "**/packages/data/database/src/worker/**/*.ts",
+        "**/packages/data/database/src/worker/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["#react", "#react/*", "#native", "#native/*", "#testing", "#testing/*"],
+                "message": "worker/ is a runtime entry beside node/: it imports contracts, core and config, never a client entry or testing/ (ADR 0117, ADR 0294, ADR 0542).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/database testing: the package tier rule without the ORM ban.
+    {
+      "files": [
+        "**/packages/data/database/src/testing/**/*.ts",
+        "**/packages/data/database/src/testing/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/database tests: the test rule without the ORM ban.
+    {
+      "files": [
+        "**/packages/data/database/src/*/**/__tests__/**/*.ts",
+        "**/packages/data/database/src/*/**/__tests__/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/model core: Collection, Ref and Reference from @mikro-orm/core only (the owner's decision 10 of 2026-10-28).
+    {
+      "files": [
+        "**/packages/data/model/src/core/**/*.ts",
+        "**/packages/data/model/src/core/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@mikro-orm/core",
+                "allowImportNames": ["Collection", "Ref", "Reference"],
+                "message": "g@aether/model's model surface takes only Collection, Ref and Reference from @mikro-orm/core (ADR 0097 amendment of 2026-10-29); an ORM adapter belongs in src/core/orm, and the rest in g@aether/database.",
+              },
+            ],
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": [
+                  "#application",
+                  "#application/*",
+                  "#infrastructure",
+                  "#infrastructure/*",
+                  "#presentation",
+                  "#presentation/*",
+                  "#node",
+                  "#node/*",
+                  "#react",
+                  "#react/*",
+                  "#native",
+                  "#native/*",
+                  "#testing",
+                  "#testing/*",
+                  "react",
+                  "react-dom",
+                  "react-native",
+                ],
+                "message": "core is isomorphic domain meaning: it imports no other layer, no runtime entry (node/, react/, native/, testing/) and no host library (ADR-0004 \u00a71, ADR 0117).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*", "!@mikro-orm/core"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/model's ORM adapters (custom types, the embeddable schema, the encrypted-fields subscriber, the re-seal job and whereEncrypted): the core rule without the ORM ban.
+    {
+      "files": [
+        "**/packages/data/model/src/core/orm/**/*.ts",
+        "**/packages/data/model/src/core/functions/where-encrypted.function.ts",
+        "**/packages/data/model/src/core/services/encrypted-fields-reseal.service.ts",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": [
+                  "#application",
+                  "#application/*",
+                  "#infrastructure",
+                  "#infrastructure/*",
+                  "#presentation",
+                  "#presentation/*",
+                  "#node",
+                  "#node/*",
+                  "#react",
+                  "#react/*",
+                  "#native",
+                  "#native/*",
+                  "#testing",
+                  "#testing/*",
+                  "react",
+                  "react-dom",
+                  "react-native",
+                ],
+                "message": "core is isomorphic domain meaning: it imports no other layer, no runtime entry (node/, react/, native/, testing/) and no host library (ADR-0004 \u00a71, ADR 0117).",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/model tests: the test rule with the model's ORM allowance.
+    {
+      "files": [
+        "**/packages/data/model/src/*/**/__tests__/**/*.ts",
+        "**/packages/data/model/src/*/**/__tests__/**/*.tsx",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@mikro-orm/core",
+                "allowImportNames": ["Collection", "Ref", "Reference"],
+                "message": "g@aether/model's model surface takes only Collection, Ref and Reference from @mikro-orm/core (ADR 0097 amendment of 2026-10-29); an ORM adapter belongs in src/core/orm, and the rest in g@aether/database.",
+              },
+            ],
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+              {
+                "group": ["@mikro-orm/*", "@mikro-orm/*/*", "!@mikro-orm/core"],
+                "message": "Only g@aether/database imports the ORM (ADR 0097 decision 2). g@aether/model takes Collection, Ref and Reference from @mikro-orm/core, and its ORM adapters the rest (ADR 0097 amendment of 2026-10-29); anything else goes through g@aether/database or a structural type.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    // g@aether/model adapter tests: the test rule without the ORM ban.
+    {
+      "files": [
+        "**/packages/data/model/src/core/orm/__tests__/**/*.ts",
+        "**/packages/data/model/src/core/functions/__tests__/where-encrypted.function.test.ts",
+        "**/packages/data/model/src/core/services/__tests__/encrypted-fields-reseal.service.test.ts",
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["g@aether/*/src/*"],
+                "message": "Deep imports into a package's src/ bypass its public exports. Import the package or one of its declared subpaths.",
+              },
+              {
+                "group": [
+                  "**/apps/**",
+                  ".*/**/services/**",
+                  "**/workers/**",
+                  "encore.dev",
+                  "encore.dev/*",
+                  "~encore/*",
+                ],
+                "message": "A package never imports an app, a service or encore.dev. Move the dependency the other way or publish a contract in g@aether/contracts; talk to services through the generated api-client.",
+              },
+              {
+                "group": ["g@aether/*", "g@aether/*/*"],
+                "importNames": [
+                  "defineConfig",
+                  "defineToken",
+                  "defineDriver",
+                  "Injectable",
+                  "Inject",
+                ],
+                "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      // Packages declare modules with legacy decorators (ADR-0005): the decorators preset's `new-cap` and
+      // empty-class relaxations, applied from the root so the boundary rule above still holds for it.
+      // `consistent-type-imports` stays on from base here (ADR 0005 d5): a class used as a value keeps its
+      // value import; only the opt-in decorators preset turns it off.
+      "files": [
+        "**/packages/**/*.ts",
+        "**/packages/**/*.tsx",
+        "**/apps/**/*.ts",
+        "**/apps/**/*.tsx",
+      ],
+      "rules": {
+        "eslint/new-cap": ["error", { "capIsNew": false }],
+        "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }],
+      },
+    },
+    {
+      // React host entries of a package (e.g. g@aether/container ./react and ./native): the hook rules
+      // of react.jsonc, scoped to those folders so the rest of the tier keeps the node preset only.
+      "files": [
+        "**/packages/**/src/react/**/*.{ts,tsx}",
+        "**/packages/**/src/native/**/*.{ts,tsx}",
+      ],
+      "plugins": ["react"],
+      "rules": {
+        "react/react-in-jsx-scope": "off",
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+      },
+    },
+    {
+      // STA-1655 (repeated after the host-entry rule above, which a later override must follow): a component may be a class whose hook fields (`i18n = useTranslation()`) gen compiles into hook
+      // calls (ADR 0305 rules 37 and 38; Commerce's AGENTS.md R7 makes every component a class). Rule 41 runs the
+      // hooks lint on gen's compiled output, so the source rule is off for .tsx files in the component homes; it stays
+      // on for hook files, every .ts file and tests. The `hooks` phase of `aether check` lints the compiled output of these
+      // homes with react/rules-of-hooks (STA-1671, ADR 0305 rule 41), so a function component here is still checked.
+      "files": [
+        "**/src/components/**/*.tsx",
+        "**/src/blocks/**/*.tsx",
+        "**/src/routes/**/*.tsx",
+        "**/src/react/**/*.tsx",
+        "**/src/native/**/*.tsx",
+        "**/*.mail.tsx",
+      ],
+      "plugins": ["react"],
+      "rules": { "react/rules-of-hooks": "off" },
+    },
+    {
+      // STA-1655: a hook file and a test keep the source rule inside the component homes. Test files only, never a
+      // whole `__tests__/` folder: a lint fixture under it is a component home of its own.
+      "files": ["**/use-*.tsx", "**/__tests__/*.test.tsx"],
+      "plugins": ["react"],
+      "rules": { "react/rules-of-hooks": "error" },
+    },
+    {
+      // Tests of a package use empty classes as tokens and test doubles.
+      "files": [
+        "**/packages/**/__tests__/**/*.ts",
+        "**/packages/**/__fixtures__/**/*.ts",
+        "**/apps/**/__tests__/**/*.ts",
+        "**/apps/**/__tests__/**/*.tsx",
+      ],
+      "rules": { "typescript/no-extraneous-class": "off" },
+    },
+  ],
+}

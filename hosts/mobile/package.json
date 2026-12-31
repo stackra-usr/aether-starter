@@ -1,0 +1,9 @@
+{
+  "name": "@aether/host-mobile",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Thin mobile host.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Aether"
+}

@@ -1,0 +1,123 @@
+{
+  "name": "@aether/vitest-config",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared vitest presets by member role: libraryPreset, servicePreset, appPreset, mobilePreset and toolingPreset, over the base, decorators and react presets and the coverage gate, plus the test tiers (int, contract, and worker on workerd through Miniflare).",
+  "keywords": [
+    "coverage",
+    "jsdom",
+    "aether",
+    "test-presets",
+    "testing",
+    "tooling",
+    "unit-tests",
+    "vitest"
+  ],
+  "homepage": "https://github.com/stackra-usr/aether/tree/main/packages/tooling/vitest#readme",
+  "bugs": {
+    "url": "https://github.com/stackra-usr/aether/issues"
+  },
+  "license": "MIT",
+  "author": "Aether",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stackra-usr/aether.git",
+    "directory": "packages/tooling/vitest"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "g@aether/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./preset": {
+      "g@aether/source": "./src/preset.ts",
+      "types": "./dist/preset.d.ts",
+      "default": "./dist/preset.js"
+    },
+    "./preset-decorators": {
+      "g@aether/source": "./src/preset-decorators.ts",
+      "types": "./dist/preset-decorators.d.ts",
+      "default": "./dist/preset-decorators.js"
+    },
+    "./preset-react": {
+      "g@aether/source": "./src/preset-react.ts",
+      "types": "./dist/preset-react.d.ts",
+      "default": "./dist/preset-react.js"
+    },
+    "./coverage": {
+      "g@aether/source": "./src/coverage.ts",
+      "types": "./dist/coverage.d.ts",
+      "default": "./dist/coverage.js"
+    },
+    "./int": {
+      "g@aether/source": "./src/int.ts",
+      "types": "./dist/int.d.ts",
+      "default": "./dist/int.js"
+    },
+    "./contract": {
+      "g@aether/source": "./src/contract.ts",
+      "types": "./dist/contract.d.ts",
+      "default": "./dist/contract.js"
+    },
+    "./worker": {
+      "g@aether/source": "./src/worker.ts",
+      "types": "./dist/worker.d.ts",
+      "default": "./dist/worker.js"
+    },
+    "./generated": {
+      "g@aether/source": "./src/generated.ts",
+      "types": "./dist/generated.d.ts",
+      "default": "./dist/generated.js"
+    },
+    "./load": {
+      "g@aether/source": "./src/load.ts",
+      "types": "./dist/load.d.ts",
+      "default": "./dist/load.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint .",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vitest/coverage-v8": "catalog:quality",
+    "jsdom": "catalog:frontend",
+    "vitest": "catalog:quality"
+  },
+  "devDependencies": {
+    "@aether/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:quality",
+    "oxlint": "catalog:quality",
+    "typescript": "catalog:build"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "aether": {
+    "kind": "package",
+    "tier": "config",
+    "category": "tooling",
+    "runtimes": [
+      "node"
+    ],
+    "summary": "Use it in a workspace's vitest configuration to pick the role preset and the shared coverage gate; test settings change here, not per member."
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "extends": "@aether/typescript-config/vite",
+  "include": ["src"]
+}

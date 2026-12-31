@@ -1,10 +1,12 @@
 {
-  "name": "web",
+  "name": "@aether/host-web",
   "version": "0.0.1",
   "private": true,
+  "description": "Thin web host. Renders schema trees. No product logic.",
   "type": "module",
-  "scripts": {
-    "dev": "echo \"web host renderer (placeholder)\"",
-    "build": "echo \"build web host\""
-  }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "MIT",
+  "author": "Aether"
 }

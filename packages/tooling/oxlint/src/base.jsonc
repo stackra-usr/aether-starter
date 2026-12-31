@@ -1,0 +1,559 @@
+// Aether file contract:
+// Purpose: shared oxlint base — correctness and suspicious are errors (rule-gap B-1, aether-230), `any` and unused code are errors;
+//          house rules shipped as JS plugins are errors: every rule of g@aether/coding-standard (`aether/*`, ADR 0129,
+//          0294, 0305) and feature-flags/no-plan-targeting (ADR 0213 d7). Files are kebab-case (ADR 0006 d1); the
+//          retired kind decorators and define* helpers are banned at the import (ADR 0294 R6, ADR 0305 r3).
+//          The cheap set of rule-gap N-4, N-7 to N-10 (aether-229, owner D11): ts-comment bans (ts-expect-error only
+//          in tests, with a description), the small bug-catchers and autofixes at error, no-console in packages
+//          (off for tools, hooks, plugins and apps), and the react, jsx-a11y and small React rules on every .tsx.
+//          The B group rows B-1, B-2 and B-5 (aether-230, owner D11): no warnings left, no-array-sort outside tests,
+//          and the promise-executor, code-point, structured-clone and spread rules, all at error. B-3 (aether-231):
+//          the autofix sweep. B-4 (aether-232): property signatures only, so ports are checked strictly. B-6 and B-8
+//          (aether-233): smart eqeqeq; on .tsx no prop reassignment, named components, refresh-safe exports and no
+//          literal text in JSX outside tests (user-facing text is a lang key, or an app's STRINGS constant). B-7
+//          (aether-234): explicit return types on a package's exported functions and class members.
+//          Do NOT extend directly from a workspace; extend a role preset (node/react/decorators).
+// Scope: every TypeScript/JavaScript file in the repo
+// Owner: release-operations
+// Secrets: forbidden
+{
+  "$schema": "../../../../node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "jsdoc"],
+  // Each loader in ./plugins/ imports the plugin's source inside this repository (Node strips the types, so lint keeps
+  // no ^build dependency, ADR 0421) and the published package everywhere else; both packages are peers of this one.
+  "jsPlugins": ["./plugins/aether.mjs", "./plugins/feature-flags.mjs"],
+  // B-1: a warning never fails a member's `oxlint .`, so every category that is on is an error.
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "env": { "es2024": true },
+  "rules": {
+    // Libraries log through g@aether/logger; tools, hooks, plugins and apps print (override below). N-10.
+    "no-console": "error",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-non-null-assertion": "error",
+    // N-4: no silenced type error in shipped code. Tests may keep an @ts-expect-error with a description: a type
+    // test asserts the error (rule 6e). The test override below allows it.
+    "typescript/ban-ts-comment": [
+      "error",
+      { "ts-ignore": true, "ts-nocheck": true, "ts-expect-error": true, "ts-check": false },
+    ],
+    "typescript/prefer-ts-expect-error": "error",
+    // N-7: small bug-catchers.
+    "array-callback-return": "error",
+    "no-self-compare": "error",
+    "no-fallthrough": "error",
+    "no-unreachable-loop": "error",
+    "no-useless-assignment": "error",
+    "no-loop-func": "error",
+    "no-constructor-return": "error",
+    "no-sequences": "error",
+    "no-empty": "error",
+    "no-useless-return": "error",
+    // B-6: strict equality, except `== null` and typeof/literal comparisons ("smart").
+    "eqeqeq": ["error", "smart"],
+    "oxc/no-accumulating-spread": "error",
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-empty-interface": "error",
+    "typescript/unified-signatures": "error",
+    "typescript/prefer-for-of": "error",
+    // N-8: cheap autofixes.
+    "prefer-const": "error",
+    "import/no-duplicates": "error",
+    "typescript/no-import-type-side-effects": "error",
+    // Schema and settings classes spell their field types for gen; parameters and variables do not.
+    "typescript/no-inferrable-types": ["error", { "ignoreProperties": true }],
+    "unicorn/prefer-set-has": "error",
+    // It also flags `.filter(...).at(-1)`, whose fix `findLast` is ES2023; the base lib is ES2022, so those sites
+    // carry a reasoned disable until the lib moves.
+    "unicorn/prefer-array-find": "error",
+    // Node's spelling. Packages whose contracts carry the WHATWG label `utf-8` as a wire value are exempt below.
+    "unicorn/text-encoding-identifier-case": "error",
+    "unicorn/prefer-at": "error",
+    "unicorn/consistent-date-clone": "error",
+    "unicorn/prefer-type-error": "error",
+    "unicorn/no-useless-promise-resolve-reject": "error",
+    // B-2: `.sort()` as a value can mutate an array the caller still holds. A bare `x.sort();` statement passes
+    // (allowExpressionStatement). toSorted is ES2023 and the base lib is ES2022, so a site that sorts an array it
+    // just built carries a reasoned disable until the lib moves; tests are off (override below).
+    "unicorn/no-array-sort": ["error", { "allowExpressionStatement": true }],
+    // B-5: an executor's return value is dropped; `charCodeAt` splits non-BMP text; a JSON round trip drops Dates;
+    // spread over Array.from/concat/slice.
+    "no-promise-executor-return": "error",
+    "unicorn/prefer-code-point": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/prefer-spread": "error",
+    // B-3: the mechanical autofix sweep. Readable money and byte constants, `case` blocks that cannot leak a
+    // `const` into the next case, `replaceAll` over a global regex, and one name for a caught error.
+    "unicorn/numeric-separators-style": "error",
+    // B-3 keeps number-literal-case off: it wants uppercase hex digits and oxfmt prints them lowercase, so the two
+    // would fight on every save. oxfmt already lowercases the `0x` prefix and the exponent `e`.
+    "unicorn/number-literal-case": "off",
+    "unicorn/switch-case-braces": "error",
+    "unicorn/prefer-string-replace-all": "error",
+    "unicorn/catch-error-name": "error",
+    // B-4: a method signature is checked bivariantly even under strictFunctionTypes, so a driver could accept a
+    // narrower argument than its port promises. A property signature (`run: (x: T) => R`) is checked strictly.
+    "typescript/method-signature-style": ["error", "property"],
+    // B-7 (aether-234): an exported function, method or class member spells its parameter and return types, so a
+    // package's .d.ts is stable and an API change shows in the diff. Apps, workers, tools and tests are off below.
+    "typescript/explicit-module-boundary-types": "error",
+    // Empty files are allowed for placeholders and test setup.
+    "unicorn/no-empty-file": "off",
+    // Side-effect imports for CSS and polyfills.
+    "import/no-unassigned-import": "off",
+    "import/no-cycle": "error",
+    // A flag is a release switch, never a commercial right (ADR 0213 decision 7).
+    "feature-flags/no-plan-targeting": "error",
+    // House rules (g@aether/coding-standard): every rule the plugin registers, all at error. Keep this list equal
+    // to AETHER_PLUGIN.rules; presets.test.ts checks it.
+    // Every AWS SDK client is built with awsClientOptions, so its calls are bounded (ADR 0260 amendment 2026-12-09,
+    // decision O6, STA-3923); packages only, by the override below.
+    "aether/aws-client-options": "error",
+    "aether/base-matches-suffix": "error",
+    "aether/disable-needs-reason": "error",
+    "aether/docblock-shape": "error",
+    "aether/file-contract": "error",
+    "aether/hook-file-name": "error",
+    "aether/lines-between-class-members": "error",
+    "aether/member-order": "error",
+    "aether/multiline-decorator-options": "error",
+    "aether/no-empty-decorator": "error",
+    "aether/no-empty-module": "error",
+    "aether/no-enum": "error",
+    // An async React handler reads the event before its first await (STA-3685, Tanel #161).
+    "aether/no-event-target-after-await": "error",
+    "aether/no-hash-private": "error",
+    "aether/no-kind-decorator": "error",
+    "aether/no-backdrop-filter": "error",
+    "aether/no-literal-duration": "error",
+    "aether/no-literal-length": "error",
+    "aether/no-literal-radius": "error",
+    "aether/no-literal-shadow": "error",
+    "aether/no-literal-z-index": "error",
+    "aether/no-parameter-decorator": "error",
+    // ADR 0173 amendment 2026-11-04 (STA-2104): the one rule at warn, a declared exception to B-1 while the current
+    // raw env reads migrate to configuration classes; it moves to error with the last one.
+    "aether/no-raw-env": "warn",
+    // Every outbound call goes through outboundFetch from g@aether/transport, so it has a timeout from configuration,
+    // the caller's cancellation, safe retries and a catalogued error (ADR 0260 amendment 2026-12-09, Enforcement,
+    // STA-3923); packages only, by the override below.
+    "aether/no-raw-fetch": "error",
+    "aether/no-raw-key-literal": "error",
+    "aether/no-tenant-vocabulary": "error",
+    "aether/one-declaration-per-file": "error",
+    // Files under src/ are kebab-case (ADR 0006 d1, ADR 0231); directories are a validator check.
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    // Retired kind decorators and define* helpers (ADR 0294 R6, ADR 0305 r3). boundaries.jsonc repeats this
+    // pattern in every no-restricted-imports override, because the last matching override replaces it.
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["g@aether/*", "g@aether/*/*"],
+            "importNames": ["defineConfig", "defineToken", "defineDriver", "Injectable", "Inject"],
+            "message": "Retired: no @Injectable/@Inject (a class is a provider by its kind; the parameter type names the dependency) and define* only for defineApp/Service/Package/Worker (ADR 0294 R6, ADR 0305 r3).",
+          },
+        ],
+      },
+    ],
+    // TSDoc tags (ADR 0007, amended 2026-10-21). oxlint 1.86 has no jsdoc/no-types, so the `{type}`
+    // ban lives in g@aether/repo-checks (aether doc-standard).
+    "jsdoc/check-tag-names": [
+      "error",
+      {
+        "definedTags": [
+          "alpha",
+          "beta",
+          "decorator",
+          "defaultValue",
+          "eventProperty",
+          "experimental",
+          "internal",
+          "label",
+          "link",
+          "packageDocumentation",
+          "privateRemarks",
+          "public",
+          "remarks",
+          "sealed",
+          "typeParam",
+          "virtual",
+        ],
+      },
+    ],
+  },
+  "overrides": [
+    {
+      // STA-1654: a two-way relation is a value import each way (`@ManyToOne(() => Order)` in order-line.model.ts,
+      // `@OneToMany(() => OrderLine)` in order.model.ts), which the ORM's thunks resolve at run time, so a cycle
+      // among a module's models is the relation itself. The rule is off in the model files only: a cycle that runs
+      // through any other file (a model importing a service that imports it back) still fails at that file.
+      "files": ["**/src/**/models/*.ts"],
+      "rules": { "import/no-cycle": "off" },
+    },
+    {
+      // B-7: only a published package has a module boundary worth spelling. Apps, workers, repo tools, agent hooks,
+      // editor plugins, a package's build scripts, tests, stories and e2e specs export nothing a consumer types against.
+      "files": [
+        "**/apps/**",
+        "**/workers/**",
+        "**/tools/**",
+        "**/.agents/hooks/**",
+        "**/.opencode/plugins/**",
+        "**/packages/*/*/scripts/**",
+        "**/__tests__/**",
+        "**/*.test.*",
+        "**/*.test-d.ts",
+        "**/*.stories.*",
+        "**/e2e/**",
+      ],
+      "rules": { "typescript/explicit-module-boundary-types": "off" },
+    },
+    {
+      // The outbound-call guards cover the framework's packages (ADR 0260 amendment 2026-12-09, STA-3923). An app's
+      // own code is the app's choice; the generated SDK template and the docs site call fetch on purpose.
+      "files": ["**/*"],
+      "excludeFiles": ["**/packages/**"],
+      "rules": { "aether/no-raw-fetch": "off", "aether/aws-client-options": "off" },
+    },
+    {
+      // LEGACY_OUTBOUND (STA-3923): the call sites that still call the platform's fetch or build an unbounded AWS SDK
+      // client. The second pull request of STA-3923 moves each to outboundFetch or awsClientOptions and deletes its
+      // line here; this list only ever shrinks, and a new file never joins it.
+      "files": [
+        "**/packages/application/ai/src/core/drivers/http-page-reader.driver.ts",
+        "**/packages/application/ai/src/core/drivers/streamable-http-remote-tool-source.driver.ts",
+        "**/packages/application/ai/src/core/functions/app-services-model.function.ts",
+        "**/packages/application/requirements/src/console/functions/requirements-api-of.function.ts",
+        "**/packages/communication/bots/src/core/drivers/fetch-telegram-bot-api.driver.ts",
+        "**/packages/communication/integrations/src/core/functions/managed-client.function.ts",
+        "**/packages/communication/integrations/src/core/functions/request-token.function.ts",
+        "**/packages/communication/integrations/src/core/services/integration-runtime.service.ts",
+        "**/packages/communication/integrations/src/node/sip/sip-voice-gateway.service.ts",
+        "**/packages/communication/notifications/src/core/drivers/app-services-mail-transport.driver.ts",
+        "**/packages/communication/notifications/src/core/drivers/device-push-transport.driver.ts",
+        "**/packages/communication/webhooks/src/core/drivers/http-webhook-sender.driver.ts",
+        "**/packages/communication/webhooks/src/node/drivers/s3-webhook-object-sink.driver.ts",
+        "**/packages/cross-cutting/analytics/src/core/drivers/posthog-analytics.driver.ts",
+        "**/packages/cross-cutting/analytics/src/core/drivers/relay-analytics.driver.ts",
+        "**/packages/cross-cutting/seo/src/core/functions/load-og-fonts.function.ts",
+        "**/packages/data/documents/src/core/drivers/documenso.connection.ts",
+        "**/packages/data/documents/src/core/functions/post-gotenberg-form.function.ts",
+        "**/packages/data/filesystem/src/node/drivers/s3-file-system.driver.ts",
+        "**/packages/data/media/src/core/drivers/tus-uploader.driver.ts",
+        "**/packages/data/media/src/core/functions/send-upload-request.function.ts",
+        "**/packages/data/media/src/node/drivers/guard-duty-file-scanner.driver.ts",
+        "**/packages/data/media/src/node/drivers/paddle-ocr-text-extractor.driver.ts",
+        "**/packages/data/reports/src/node/drivers/http-forecaster.driver.ts",
+        "**/packages/data/reports/src/node/drivers/posthog-product-analytics.driver.ts",
+        "**/packages/data/search/src/node/drivers/http-embedder.driver.ts",
+        "**/packages/data/search/src/node/drivers/http-recommender.driver.ts",
+        "**/packages/data/search/src/node/drivers/http-reranker.driver.ts",
+        "**/packages/developer/cli/src/node/commands/ops-bootstrap-operator.command.ts",
+        "**/packages/developer/cli/src/node/dev-worker/functions/start-dev-crons.function.ts",
+        "**/packages/developer/cli/src/node/engine/functions/deliver-engine.function.ts",
+        "**/packages/developer/cli/src/node/functions/create-testbed-deps.function.ts",
+        "**/packages/developer/cli/src/node/functions/http-catalogue-client.function.ts",
+        "**/packages/developer/runway/src/node/drivers/asc-apple-developer.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/cloudflare-api-resources.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/cloudflare-hyperdrive-configs.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/cloudflare-secrets-store.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/cloudflare-wfp-provider.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/cloudflare-workers-for-platforms.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/cloudflare-workers-provider.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/compose-provider.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/encore-cloud-provider.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/expo-graphql-projects.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/firebase-management.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/google-cloud.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/google-play-console.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/infisical-vault-provisioner.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/infisical-vault-reader.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/infisical-vault-writer.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/pigsty-database-cluster.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/sentry-api-projects.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/zitadel-identity-provider-admin.driver.ts",
+        "**/packages/developer/runway/src/node/drivers/zitadel-service-accounts.driver.ts",
+        "**/packages/developer/runway/src/node/functions/check-compose-probes.function.ts",
+        "**/packages/developer/runway/src/node/functions/preview-serve.function.ts",
+        "**/packages/developer/runway/src/node/functions/prove-github-job.function.ts",
+        "**/packages/experience/collaboration/src/core/functions/open-room.function.ts",
+        "**/packages/experience/native-share/src/native/drivers/expo-incoming-share.driver.ts",
+        "**/packages/experience/platform/src/worker/drivers/turnstile-captcha-verifier.driver.ts",
+        "**/packages/foundation/config/src/node/drivers/aws-sdk-kms-client.driver.ts",
+        "**/packages/foundation/config/src/node/drivers/aws-secrets-manager-secret-store.driver.ts",
+        "**/packages/foundation/config/src/node/drivers/gcp-secret-manager-secret-store.driver.ts",
+        "**/packages/foundation/errors/src/core/drivers/sentry-error-reporter.driver.ts",
+        "**/packages/foundation/logger/src/core/functions/otlp-exporter.function.ts",
+        "**/packages/infrastructure/infra-aws-runtime/src/core/drivers/aws-runtime-health-indicator.driver.ts",
+        "**/packages/infrastructure/infra-aws-runtime/src/node/constants/workload-migration-provider.constant.ts",
+        "**/packages/infrastructure/infra-aws/src/core/drivers/aws-health-indicator.driver.ts",
+        "**/packages/infrastructure/infra-cloudflare/src/core/drivers/cloudflare-health-indicator.driver.ts",
+        "**/packages/infrastructure/infra-gcp/src/core/drivers/gcp-health-indicator.driver.ts",
+        "**/packages/infrastructure/infra-github/src/core/drivers/github-health-indicator.driver.ts",
+        "**/packages/infrastructure/infra-identity/src/core/drivers/identity-health-indicator.driver.ts",
+        "**/packages/infrastructure/infra-identity/src/node/constants/apple-idp-provider.constant.ts",
+        "**/packages/infrastructure/infra-mobile/src/core/drivers/mobile-health-indicator.driver.ts",
+        "**/packages/infrastructure/infra-observability/src/core/drivers/observability-health-indicator.driver.ts",
+        "**/packages/infrastructure/infra-observability/src/node/functions/uptime-api.function.ts",
+        "**/packages/runtime/app/src/core/functions/jwks-key-source.function.ts",
+        "**/packages/runtime/app/src/worker/functions/create-worker-bundle.function.ts",
+        "**/packages/runtime/outbox/src/node/services/cross-app-relay.service.ts",
+        "**/packages/runtime/queue/src/core/services/heartbeat.service.ts",
+        "**/packages/runtime/realtime/src/core/drivers/websocket-realtime-transport.driver.ts",
+        "**/packages/runtime/realtime/src/node/drivers/lan-realtime-local-relay.driver.ts",
+        "**/packages/runtime/sandbox/src/core/services/egress-gateway.service.ts",
+        "**/packages/runtime/sandbox/src/node/drivers/daytona-sandbox-host.driver.ts",
+        "**/packages/security/access-log/src/node/drivers/https-audit-export-sink.driver.ts",
+        "**/packages/security/consent/src/core/functions/consent-snapshot-headers.function.ts",
+        "**/packages/security/identity/src/core/drivers/google-play-integrity-verifier.driver.ts",
+        "**/packages/security/identity/src/core/drivers/zitadel-idp-admin.driver.ts",
+        "**/packages/security/identity/src/core/functions/request-service-token.function.ts",
+        "**/packages/security/identity/src/native/functions/sign-in-with-provider-natively.function.ts",
+        "**/packages/security/tenancy/src/core/drivers/cloudflare-custom-hostnames.driver.ts",
+        "**/packages/state/feature-flags/src/core/drivers/posthog-flag-provider.driver.ts",
+      ],
+      "rules": { "aether/no-raw-fetch": "off", "aether/aws-client-options": "off" },
+    },
+    {
+      // The plugin's own source and tests name the rule it ships (`no-tenant-vocabulary`); the vocabulary ban
+      // targets product code, not the rule that defines it.
+      "files": ["**/developer/coding-standard/src/**/*.ts"],
+      "rules": { "aether/no-tenant-vocabulary": "off" },
+    },
+    {
+      // Tests feed raw keys as fixture data: gen's and runway's tests build the manifests the generated constants
+      // come from, so no constant exists yet. Product code stays under R-56.
+      "files": ["**/__tests__/**"],
+      "rules": { "aether/no-raw-key-literal": "off" },
+    },
+    {
+      // Radii, shadows, timings, layers and lengths come from the theme's tokens (ADR 0302, ADR 0501); the guards
+      // cover the apps and the design system, the code that draws surfaces. Elsewhere such a string is plain data.
+      "files": ["**/*"],
+      "excludeFiles": ["**/apps/**", "**/packages/design-system/**"],
+      "rules": {
+        "aether/no-literal-duration": "off",
+        "aether/no-literal-length": "off",
+        "aether/no-literal-radius": "off",
+        "aether/no-literal-shadow": "off",
+        "aether/no-literal-z-index": "off",
+      },
+    },
+    {
+      // The showcase heroes are art direction: their loops and entrances run on their own timeline (seconds-long
+      // drifts, staged reveals), not on the theme's interface motion, which the motion work owns (ADR 0501).
+      "files": [
+        "**/apps/playground/src/components/hero-*/**",
+        "**/apps/mobile/src/components/heroes/**",
+      ],
+      "rules": { "aether/no-literal-duration": "off" },
+    },
+    {
+      // A backdrop blur is the material layer's alone (ADR 0320 as amended 2026-10-31): the guard covers the apps and
+      // the design system; the layer itself (the token renderers that write the material CSS, g@aether/ui's native
+      // glass folder that wraps expo-glass-effect and expo-blur) and tests are where it may be written.
+      "files": ["**/*"],
+      "excludeFiles": ["**/apps/**", "**/packages/design-system/**"],
+      "rules": { "aether/no-backdrop-filter": "off" },
+    },
+    {
+      "files": [
+        "**/packages/design-system/tokens/**",
+        "**/packages/design-system/ui/src/native/glass/**",
+        "**/__tests__/**",
+      ],
+      "rules": { "aether/no-backdrop-filter": "off" },
+    },
+    {
+      // A test's class names are fixture data: it passes a caller's `rounded-*` to check that a component merges or
+      // keeps it, and asserts the classes a component draws.
+      "files": ["**/__tests__/**"],
+      "rules": {
+        "aether/no-literal-duration": "off",
+        "aether/no-literal-length": "off",
+        "aether/no-literal-radius": "off",
+        "aether/no-literal-shadow": "off",
+        "aether/no-literal-z-index": "off",
+      },
+    },
+    {
+      // Motion comes from the theme's motion family (ADR 0501): the guard covers the apps and the design system; the
+      // tokens package defines the values, and a test's timings are fixture data.
+      "files": ["**/*"],
+      "excludeFiles": ["**/apps/**", "**/packages/design-system/**"],
+      "rules": { "aether/no-literal-duration": "off" },
+    },
+    {
+      "files": ["**/__tests__/**", "**/packages/design-system/tokens/**", "**/e2e/**"],
+      "rules": { "aether/no-literal-duration": "off" },
+    },
+    {
+      // B-1, B-2: a test sorts or reverses the array it just built, to get the order an assertion compares;
+      // nothing else holds it.
+      "files": ["**/__tests__/**", "**/*.test.*"],
+      "rules": { "unicorn/no-array-sort": "off", "unicorn/no-array-reverse": "off" },
+    },
+    {
+      // N-4: a type test asserts a type error with @ts-expect-error and says which one; ts-ignore stays banned.
+      "files": ["**/__tests__/**", "**/*.test.*", "**/*.test-d.ts"],
+      "rules": {
+        "typescript/ban-ts-comment": [
+          "error",
+          {
+            "ts-ignore": true,
+            "ts-nocheck": true,
+            "ts-expect-error": "allow-with-description",
+            "ts-check": false,
+          },
+        ],
+      },
+    },
+    {
+      // N-8: the WHATWG encoding label `utf-8` is a wire value here: data-transfer's detected encodings (ADR 0367
+      // d3) and fiscal's journal export format (`JournalExport.encoding`). Respelling it would change the contract.
+      "files": ["**/packages/data/data-transfer/src/**", "**/packages/commerce/fiscal/src/**"],
+      "rules": { "unicorn/text-encoding-identifier-case": "off" },
+    },
+    {
+      // N-10: tools, agent hooks, editor plugins, a package's build scripts, apps and workers (tier:app) print by
+      // design; package source uses the logger. `.claude/hooks/` holds the links `aether agents sync` makes to the
+      // `.agents/hooks/` scripts, and a commit hook lints a staged link under its own path, so it is named too.
+      "files": [
+        "**/tools/**",
+        "**/.agents/hooks/**",
+        "**/.claude/hooks/**",
+        "**/.opencode/plugins/**",
+        "**/packages/*/*/scripts/**",
+        "**/apps/**",
+        "**/workers/**",
+      ],
+      "rules": { "no-console": "off" },
+    },
+    {
+      // N-1: a single-entry CLI (a repo script, an agent hook, an editor plugin) keeps its helpers beside its entry;
+      // splitting them into files buys nothing. Member source keeps the rule. `.claude/hooks/*.mjs` are the links
+      // `aether agents sync` makes to the `.agents/hooks/` scripts: a created app's first commit stages the link
+      // `.claude/hooks/guard.mjs`, and its pre-commit oxlint lints it under that path (STA-2829).
+      "files": [
+        "**/tools/scripts/*.mjs",
+        "**/.agents/hooks/*.mjs",
+        "**/.claude/hooks/*.mjs",
+        "**/.opencode/plugins/**",
+      ],
+      "rules": { "aether/one-declaration-per-file": "off" },
+    },
+    {
+      // N-2 and N-9: react.jsonc's rules on every .tsx file, plus the small React rules. Folded in here because a
+      // member never extends react.jsonc (the root entry extends boundaries.jsonc), so its rules reached no file.
+      "files": ["**/*.tsx"],
+      "plugins": ["react", "jsx-a11y"],
+      "env": { "browser": true },
+      "rules": {
+        "react/jsx-no-target-blank": "error",
+        "react/react-in-jsx-scope": "off",
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+        "react/button-has-type": "error",
+        "react/no-array-index-key": "error",
+        "react/no-object-type-as-default-prop": "error",
+        // `<>{node}</>` turns a ReactNode into the ReactElement a component's return type promises.
+        "react/jsx-no-useless-fragment": ["error", { "allowExpressions": true }],
+        // B-6 (aether-233): a component never reassigns or mutates its props; a localized default is a new
+        // const (`const label = labelProp ?? t(...)`). Only on .tsx: domain services mutate the record they own
+        // and the CLI parsers move a cursor parameter (about 105 sites), left for a later pass.
+        "no-param-reassign": ["error", { "props": true }],
+        // Decided off (aether-233, rule-gap B-6), all 110 sites by class: 80 are `role="status"` live regions,
+        // which stay a role because `<output>` is a form result whose announcement screen readers do not all honour;
+        // the next sit on React Native views or house components (`<Card>`, `<Text>`), which have no tag; the
+        // `role="group"` rows label a set that is not a form (fieldset brings form semantics and a UA border); the
+        // rest are tests or the `<kbd role="img">` spoken-name pattern. Every other jsx-a11y correctness rule is on.
+        "jsx-a11y/prefer-tag-over-role": "off",
+        // B-6: a named component shows in devtools and error stacks; a hot-reloadable file exports only components
+        // (an Object.assign compound counts: its export is the root function).
+        "react/display-name": "error",
+        "react/only-export-components": "error",
+        // B-8: user-facing text comes from lang keys (seven locales) or, in the apps, the file's STRINGS
+        // constant; punctuation between expressions is not text.
+        "react/jsx-no-literals": [
+          "error",
+          {
+            "ignoreProps": true,
+            "allowedStrings": [
+              ":",
+              "/",
+              "·",
+              "-",
+              "–",
+              "—",
+              ",",
+              ";",
+              ".",
+              "(",
+              ")",
+              "×",
+              "…",
+              "|",
+              "+",
+              "%",
+              "#",
+            ],
+          },
+        ],
+      },
+    },
+    {
+      // STA-1655: a component may be a class whose hook fields (`i18n = useTranslation()`) gen compiles into hook
+      // calls (ADR 0305 rules 37 and 38; Commerce's AGENTS.md R7 makes every component a class). Rule 41 runs the
+      // hooks lint on gen's compiled output, so the source rule is off for .tsx files in the component homes; it stays
+      // on for hook files, every .ts file and tests. The `hooks` phase of `aether check` lints the compiled output of these
+      // homes with react/rules-of-hooks (STA-1671, ADR 0305 rule 41), so a function component here is still checked.
+      "files": [
+        "**/src/components/**/*.tsx",
+        "**/src/blocks/**/*.tsx",
+        "**/src/routes/**/*.tsx",
+        "**/src/react/**/*.tsx",
+        "**/src/native/**/*.tsx",
+        "**/*.mail.tsx",
+      ],
+      "plugins": ["react"],
+      "rules": { "react/rules-of-hooks": "off" },
+    },
+    {
+      // STA-1655: a hook file and a test keep the source rule inside the component homes. Test files only, never a
+      // whole `__tests__/` folder: a lint fixture under it is a component home of its own.
+      "files": ["**/use-*.tsx", "**/__tests__/*.test.tsx"],
+      "plugins": ["react"],
+      "rules": { "react/rules-of-hooks": "error" },
+    },
+    {
+      // B-6 and B-8: a test, story or e2e spec renders fixture text and anonymous stand-in components (vi.mock
+      // factories); neither is shipped UI. The override names the plugin, or oxlint ignores its rules here.
+      "files": ["**/__tests__/**", "**/*.test.*", "**/*.stories.*", "**/e2e/**"],
+      "plugins": ["react"],
+      "rules": { "react/jsx-no-literals": "off", "react/display-name": "off" },
+    },
+    {
+      // STA-2582: a mail body puts HTML it did not write (a tenant's note, a client's rich text) into a mail only through
+      // `useMail().richText`, which writes back what g@aether/csp's `sanitizeHtml` keeps. Raw HTML in a `.mail.tsx`
+      // body reaches every mail client that renders it, so `dangerouslySetInnerHTML` is refused there. Last, so no later
+      // override can turn it off.
+      "files": ["**/*.mail.tsx"],
+      "plugins": ["react"],
+      "rules": { "react/no-danger": "error" },
+    },
+  ],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/node_modules/**",
+    "**/.turbo/**",
+    "**/*.d.ts",
+    "**/encore.gen/**",
+  ],
+}

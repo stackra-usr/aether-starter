@@ -1,0 +1,9 @@
+{
+  "name": "@aether/host-desktop",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Thin desktop host.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Aether"
+}
