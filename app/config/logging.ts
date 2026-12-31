@@ -1,17 +1,19 @@
 /**
  * Logging configuration.
  */
+import { env } from "../src/env";
+
 export default {
-  default: process.env.LOG_CHANNEL ?? "console",
+  default: env("LOG_CHANNEL", "console"),
   channels: {
     console: {
       driver: "console",
-      level: process.env.LOG_LEVEL ?? "debug",
+      level: env("LOG_LEVEL", "debug"),
     },
     file: {
       driver: "file",
-      path: process.env.LOG_PATH ?? "./logs/app.log",
-      level: process.env.LOG_LEVEL ?? "debug",
+      path: env("LOG_PATH", "./logs/app.log"),
+      level: env("LOG_LEVEL", "debug"),
     },
   },
 };

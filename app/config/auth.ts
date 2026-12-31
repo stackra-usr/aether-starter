@@ -1,10 +1,13 @@
 /**
  * Auth configuration.
  */
+import { env, envNumber, secret } from "../src/env";
+
 export default {
   session: {
-    driver: process.env.SESSION_DRIVER ?? "memory",
-    lifetime: Number(process.env.SESSION_LIFETIME ?? 120),
+    driver: env("SESSION_DRIVER", "memory"),
+    lifetime: envNumber("SESSION_LIFETIME", 120),
+    secret: secret("SESSION_SECRET", "dev-secret"),
   },
   providers: {
     users: {
