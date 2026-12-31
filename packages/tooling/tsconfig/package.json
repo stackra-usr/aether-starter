@@ -1,0 +1,11 @@
+{
+  "name": "@aether/tsconfig",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared TypeScript configurations for Aether.",
+  "license": "MIT",
+  "files": [
+    "base.json",
+    "package.json"
+  ]
+}
