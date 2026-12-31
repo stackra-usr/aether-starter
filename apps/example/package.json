@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@aether/host-web": "*",
-    "@example/commerce": "workspace:*"
+    "@example/commerce": "workspace:*",
+    "@example/ui": "workspace:*",
+    "@example/dashboard": "workspace:*"
   },
   "devDependencies": {
     "@aether/typescript-config": "*",

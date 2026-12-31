@@ -1,22 +1,11 @@
-import { createServer } from "node:http";
-import { QuotePage } from "@example/commerce";
+import { QuotePage, ShippingRule } from "@example/commerce";
+import { ContactPage, OrdersPage } from "@example/ui";
+import { DashboardPage } from "@example/dashboard";
 
-const port = Number(process.env.PORT ?? 3000);
+const pages = [DashboardPage, QuotePage, ContactPage, OrdersPage];
+const rules = [ShippingRule];
 
-const server = createServer((_req, res) => {
-  const body = `<!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Aether</title></head>
-<body>
-  <h1>Aether</h1>
-  <p>Example app</p>
-  <pre>${JSON.stringify(QuotePage, null, 2)}</pre>
-</body>
-</html>`;
-  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-  res.end(body);
-});
-
-server.listen(port, () => {
-  console.log(`app  http://localhost:${port}`);
-});
+console.log("Aether example app");
+console.log("Pages:", pages.map((p) => p.route).join(", "));
+console.log("Rules:", rules.length);
+console.log("Ready on http://localhost:3000");

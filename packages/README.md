@@ -1,7 +1,9 @@
 # Packages
 
-Domain packages. Your code lives here.
+Demo packages showcasing Aether features.
 
-| Package | Purpose |
-|---------|---------|
-| `example/` | Example commerce domain |
+| Package | Features |
+|---------|----------|
+| `example/` | Rules, typed inputs |
+| `ui/` | Forms, tables, lists |
+| `dashboard/` | Widgets, grids, stats |

@@ -1,0 +1,3 @@
+# Types
+
+Dashboard types.

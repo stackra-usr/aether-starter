@@ -3,6 +3,8 @@
   "include": [],
   "references": [
     { "path": "packages/example" },
+    { "path": "packages/ui" },
+    { "path": "packages/dashboard" },
     { "path": "apps/example" }
   ]
 }
