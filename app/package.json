@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@aether/core": "*",
     "@aether/host-web": "*",
     "@example/commerce": "workspace:*",
     "@example/auth": "workspace:*",

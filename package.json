@@ -2,15 +2,15 @@
   "name": "aether-starter",
   "version": "0.0.1",
   "private": true,
-  "description": "Aether starter — example package and unified app.",
+  "description": "Aether starter — example packages and unified app.",
   "packageManager": "pnpm@10.34.10",
   "engines": { "node": ">=24" },
   "scripts": {
     "dev": "pnpm --filter @example/app dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "lint": "oxlint",
-    "test": "vitest",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
     "clean": "turbo run clean && rm -rf node_modules .turbo",
     "check": "pnpm typecheck && pnpm lint"
   },
