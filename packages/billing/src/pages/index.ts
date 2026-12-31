@@ -1,4 +1,1 @@
-/**
- * Billing pages.
- */
-export { InvoicesPage } from "./invoices.page";
+export { InvoicesPage, type Invoice } from "./InvoicesPage";

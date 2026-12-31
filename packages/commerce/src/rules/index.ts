@@ -1,4 +1,1 @@
-/**
- * Commerce rules.
- */
-export { ShippingRule } from "./shipping.rule";
+export { ShippingRule, type ShippingInput } from "./ShippingRule";

@@ -4,6 +4,12 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@aether/contracts": "*" },
-  "devDependencies": { "@aether/typescript-config": "*", "typescript": "^5.8.0" }
+  "dependencies": {
+    "@aether/contracts": "*",
+    "@aether/ui": "*"
+  },
+  "devDependencies": {
+    "@aether/typescript-config": "*",
+    "typescript": "^5.8.0"
+  }
 }
