@@ -1,6 +1,10 @@
 # Aether Starter
 
-Example package and unified app. Framework packages live in the [Aether repo](https://github.com/stackra-usr/aether).
+Example package and unified app for an Aether project.
+
+![Aether](./assets/banner.jpg)
+
+Framework packages live in the [Aether repo](https://github.com/stackra-usr/aether).
 
 ## Structure
 
@@ -33,8 +37,57 @@ aether-starter/
 | `apps/example` — your app | `@aether/host-web` |
 | | `@aether/host-desktop` |
 | | `@aether/host-mobile` |
-| | `@aether/typescript-config` |
 | | tooling packages |
+
+## CLI
+
+The `aether` CLI scaffolds and runs projects.
+
+### `aether new`
+
+```bash
+aether new commerce
+cd commerce
+aether dev
+```
+
+![aether new](./assets/cli/new.jpg)
+
+### `aether dev`
+
+```bash
+aether dev
+# web      http://localhost:3000
+# desktop  ready
+# mobile   ready
+```
+
+![aether dev](./assets/cli/dev.jpg)
+
+### `aether build`
+
+```bash
+aether build --targets web,desktop,mobile
+```
+
+![aether build](./assets/cli/build.jpg)
+
+### `aether add`
+
+```bash
+aether add billing
+```
+
+![aether add](./assets/cli/add.jpg)
+
+## Commands
+
+| Command | What it does |
+|---------|--------------|
+| `aether new <name>` | Create a project from this template |
+| `aether dev` | Start all hosts and watch for changes |
+| `aether build [--targets]` | Build for one or more targets |
+| `aether add <package>` | Scaffold a new domain package |
 
 ## Run
 
