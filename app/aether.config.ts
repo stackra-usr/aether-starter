@@ -1,12 +1,8 @@
 /**
- * Aether app definition.
- * Imports config and declares the app.
+ * Aether app configuration.
  */
-import { define } from "@aether/core";
-import { app, targets, packages } from "./config";
-
-export default define.app({
-  name: app.name,
-  packages: packages.enabled,
-  targets: targets.enabled,
-});
+export default {
+  name: "example",
+  packages: ["@example/commerce", "@example/auth", "@example/billing"],
+  targets: ["web", "desktop", "mobile"],
+};

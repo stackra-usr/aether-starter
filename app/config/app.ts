@@ -1,25 +1,11 @@
 /**
  * App configuration.
- * Uses @aether/env for environment variables.
  */
-import { env, envBool } from "@aether/env";
-
 export default {
-  /** Application name. */
-  name: env("APP_NAME", "example"),
-
-  /** Application version. */
-  version: env("APP_VERSION", "0.0.1"),
-
-  /** Environment. */
-  env: env("APP_ENV", "development"),
-
-  /** Debug mode. */
-  debug: envBool("APP_DEBUG", true),
-
-  /** Default locale. */
-  locale: env("APP_LOCALE", "en"),
-
-  /** Timezone. */
-  timezone: env("APP_TIMEZONE", "UTC"),
+  name: process.env.APP_NAME ?? "example",
+  env: process.env.APP_ENV ?? "development",
+  debug: process.env.APP_DEBUG === "true",
+  url: process.env.APP_URL ?? "http://localhost:3000",
+  timezone: process.env.APP_TIMEZONE ?? "UTC",
+  locale: process.env.APP_LOCALE ?? "en",
 };

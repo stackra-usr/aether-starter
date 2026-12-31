@@ -1,10 +1,9 @@
 {
   "extends": "@aether/typescript-config/base",
-  "include": [],
-  "references": [
-    { "path": "packages/commerce" },
-    { "path": "packages/auth" },
-    { "path": "packages/billing" },
-    { "path": "app" }
-  ]
+  "compilerOptions": {
+    "paths": {
+      "@example/*": ["./packages/*/src"]
+    }
+  },
+  "include": ["app", "packages"]
 }

@@ -1,28 +1,17 @@
 /**
- * Target platforms configuration.
- * Uses @aether/env for environment variables.
+ * Target configuration.
  */
-import { env, envNumber } from "@aether/env";
-
 export default {
-  /** Enabled targets. */
-  enabled: ["web", "desktop", "mobile"] as const,
-
-  /** Web host settings. */
   web: {
-    port: envNumber("WEB_PORT", 3000),
-    host: env("WEB_HOST", "localhost"),
+    port: Number(process.env.WEB_PORT ?? 3000),
+    host: process.env.WEB_HOST ?? "localhost",
   },
-
-  /** Desktop host settings. */
   desktop: {
-    width: envNumber("DESKTOP_WIDTH", 1280),
-    height: envNumber("DESKTOP_HEIGHT", 800),
-    title: env("APP_NAME", "Example"),
+    width: Number(process.env.DESKTOP_WIDTH ?? 1200),
+    height: Number(process.env.DESKTOP_HEIGHT ?? 800),
+    title: process.env.DESKTOP_TITLE ?? "Aether",
   },
-
-  /** Mobile host settings. */
   mobile: {
-    orientation: env("MOBILE_ORIENTATION", "portrait"),
+    orientation: process.env.MOBILE_ORIENTATION ?? "portrait",
   },
 };
