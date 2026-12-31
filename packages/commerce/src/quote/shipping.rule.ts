@@ -1,11 +1,9 @@
-import { define, ok, type I32, type Result } from "@aether/core";
+import { define, ok } from "@aether/core";
 
 export const ShippingRule = define.rule({
   owner: "commerce",
-  status: "stable",
-  intent: "Free shipping at or above the threshold; otherwise the flat fee.",
-
-  run(subtotalCents: I32, threshold: I32, fee: I32): Result<I32, never> {
-    return ok((subtotalCents >= threshold ? 0 : fee) as I32);
+  intent: "Free shipping at or above the threshold.",
+  run(subtotalCents: number, threshold: number, fee: number) {
+    return ok(subtotalCents >= threshold ? 0 : fee);
   },
 });

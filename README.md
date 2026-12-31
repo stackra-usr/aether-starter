@@ -1,97 +1,79 @@
 # Aether Starter
 
-Template for an Aether project. One source. Thin hosts. Full monorepo skeleton.
+Runnable monorepo skeleton for an Aether project.
 
-![Aether](./assets/banner.jpg)
-
-## CLI
-
-The `aether` CLI is the entry point for every project. These are the commands and the experience they deliver.
-
-### `aether new`
-
-Create a new project from this template.
-
-![aether new](./assets/cli/new.jpg)
+## Run
 
 ```bash
-aether new commerce
-cd commerce
-aether dev
+pnpm install
+pnpm typecheck
+pnpm dev
 ```
 
-### `aether dev`
+Open http://localhost:3000
 
-Start the development server. All hosts come up. Changes rebuild instantly.
-
-![aether dev](./assets/cli/dev.jpg)
-
-```bash
-aether dev
-# web      http://localhost:3000
-# desktop  ready
-# mobile   ready
-```
-
-### `aether build`
-
-Build for every target. Output lands in `dist/<target>`.
-
-![aether build](./assets/cli/build.jpg)
-
-```bash
-aether build --targets web,desktop,mobile
-```
-
-### `aether add`
-
-Add a new domain package. Scaffolded with `define.page` and `define.query` ready.
-
-![aether add](./assets/cli/add.jpg)
-
-```bash
-aether add billing
-```
-
-## Commands
-
-| Command | What it does |
-|---------|--------------|
-| `aether new <name>` | Create a project from this template |
-| `aether dev` | Start all hosts and watch for changes |
-| `aether build [--targets]` | Build for one or more targets |
-| `aether add <package>` | Scaffold a new domain package |
-| `aether check` | Typecheck and lint the workspace |
-| `aether gen` | Generate host bindings from schema |
-
-## Structure
+## Required structure
 
 ```
 aether-starter/
+├── package.json              root scripts + packageManager
+├── pnpm-workspace.yaml       packages/*, packages/tooling/*, hosts/*
+├── turbo.json                dev, typecheck, build tasks
+├── tsconfig.base.json        shared compiler baseline
+├── .npmrc
+├── .nvmrc
+├── .gitignore
+│
 ├── packages/
-│   ├── core/              @aether/core — define.*, Result, schema types
-│   ├── commerce/          example domain package
-│   └── tooling/
-│       ├── typescript/    @aether/typescript-config
-│       ├── oxlint/        @aether/oxlint-config
-│       ├── vitest/        @aether/vitest-config
-│       ├── tsdown/        @aether/tsdown-config
-│       └── commitlint/    @aether/commitlint-config
+│   ├── core/                 @aether/core
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── src/index.ts      define.*, Result, SchemaNode
+│   │
+│   └── commerce/             example domain
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── src/
+│           ├── index.ts
+│           └── quote/
+│               ├── quote.page.ts
+│               └── shipping.rule.ts
+│
 ├── hosts/
-│   ├── web/               thin web host
-│   ├── desktop/           thin desktop host
-│   └── mobile/            thin mobile host
-├── assets/                brand + CLI mockups
-├── aether.config.ts       project config
-├── pnpm-workspace.yaml
-└── turbo.json
+│   └── web/                  thin web host (runnable)
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── src/
+│           ├── server.ts     node:http entry
+│           ├── index.ts
+│           └── render.ts
+│
+└── packages/tooling/         configs (typescript, oxlint, vitest, …)
 ```
 
-## Authoring
+## Optional (placeholders)
 
-Every unit of behavior is a `define.*` call. Hosts only render.
+```
+hosts/desktop/                thin desktop host
+hosts/mobile/                 thin mobile host
+assets/                       brand assets
+.github/                      issue + PR templates
+```
+
+## What runs today
+
+| Command | Result |
+|---------|--------|
+| `pnpm install` | Workspace installs |
+| `pnpm typecheck` | Typechecks core, commerce, host-web |
+| `pnpm dev` | Starts web host on :3000 |
+
+## Authoring surface
 
 ```ts
+// packages/commerce/src/quote/shipping.rule.ts
+import { define, ok } from "@aether/core";
+
 export const ShippingRule = define.rule({
   owner: "commerce",
   intent: "Free shipping at or above the threshold.",
@@ -102,26 +84,22 @@ export const ShippingRule = define.rule({
 ```
 
 ```ts
+// packages/commerce/src/quote/quote.page.ts
+import { define } from "@aether/core";
+
 export const QuotePage = define.page({
   route: "/quote",
   intent: "Show a shipping quote.",
   view() {
-    return column([
-      text("Shipping"),
-      textInput({ name: "subtotal" }),
-      button("Get quote"),
-    ]);
+    return { type: "column", children: [
+      { type: "text", props: { value: "Shipping" } },
+      { type: "text-input", props: { name: "subtotal" } },
+      { type: "button", props: { label: "Get quote" } },
+    ]};
   },
 });
 ```
 
-## Getting started
-
-```bash
-pnpm install
-pnpm typecheck
-```
-
 ## Docs
 
-See the [Aether repo](https://github.com/stackra-usr/aether) for the framework design.
+Framework design: https://github.com/stackra-usr/aether

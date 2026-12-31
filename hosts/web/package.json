@@ -2,10 +2,18 @@
   "name": "@aether/host-web",
   "version": "0.0.1",
   "private": true,
-  "description": "Thin web host. Renders schema trees. No product logic.",
+  "description": "Thin web host.",
   "type": "module",
-  "exports": {
-    ".": "./src/index.ts"
+  "scripts": {
+    "dev": "node --experimental-strip-types src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aether/core": "workspace:*",
+    "@starter/commerce": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
   },
   "license": "MIT",
   "author": "Aether"

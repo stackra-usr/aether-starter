@@ -1,7 +1,2 @@
-// Thin web host — maps SchemaNode types to DOM.
-// No product logic lives here.
+export { render } from "./render.ts";
 export type { SchemaNode } from "@aether/core";
-
-export function render(node: import("@aether/core").SchemaNode): string {
-  return `<div data-aether-type="${node.type}"></div>`;
-}
