@@ -1,14 +1,12 @@
 /**
- * App configuration.
- * Declares packages and targets for the unified app.
+ * Aether app definition.
+ * Imports config and declares the app.
  */
 import { define } from "@aether/core";
+import { app, targets, packages } from "./config";
 
 export default define.app({
-  /** App name. */
-  name: "example",
-  /** Domain packages to wire. */
-  packages: ["@example/commerce", "@example/auth", "@example/billing"],
-  /** Target platforms. */
-  targets: ["web", "desktop", "mobile"],
+  name: app.name,
+  packages: packages.enabled,
+  targets: targets.enabled,
 });
