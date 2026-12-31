@@ -1,49 +1,53 @@
 /**
  * App entry point.
- * Wires domain packages and starts hosts.
- * Uses all Aether foundation packages.
+ * Renders pages using the web host.
  */
+import { createServer } from "node:http";
+import { renderPage } from "@aether/host-web";
 import { logger } from "@aether/logging";
-import { events } from "@aether/events";
-import { i18n } from "@aether/i18n";
-import { cache } from "@aether/cache";
-import { isProduction } from "@aether/config";
-import config from "../aether.config";
-import appConfig from "../config/app";
-import targetsConfig from "../config/targets";
-import featuresConfig from "../config/features";
-import { QuotePage, OrdersPage } from "@example/commerce";
+import { QuotePage } from "@example/commerce";
 import { LoginPage } from "@example/auth";
 import { InvoicesPage } from "@example/billing";
+import targetsConfig from "../config/targets";
 
-/** All registered pages. */
-const pages = [QuotePage, OrdersPage, LoginPage, InvoicesPage];
+/** Page registry. */
+const pages = new Map([
+  ["/", { page: QuotePage, title: "Quote" }],
+  ["/quote", { page: QuotePage, title: "Quote" }],
+  ["/login", { page: LoginPage, title: "Login" }],
+  ["/invoices", { page: InvoicesPage, title: "Invoices" }],
+]);
 
-// Log startup
-logger.info(`Starting ${appConfig.name}`, { env: appConfig.env });
-logger.info(`Targets: ${config.targets.join(", ")}`);
-logger.info(`Pages: ${pages.map((p) => p.route).join(", ")}`);
+/** Sample data. */
+const sampleData: Record<string, unknown> = {
+  "/": { subtotalCents: 5000 },
+  "/quote": { subtotalCents: 5000 },
+  "/login": {},
+  "/invoices": [
+    { id: "INV-001", customerId: "1", amount: 100, status: "paid", dueDate: "2026-01-15" },
+    { id: "INV-002", customerId: "2", amount: 250, status: "sent", dueDate: "2026-02-01" },
+  ],
+};
 
-// Check production
-if (isProduction()) {
-  logger.info("Running in production mode");
-}
+const server = createServer((req, res) => {
+  const url = req.url ?? "/";
+  const entry = pages.get(url);
 
-// Check features
-if (featuresConfig.isEnabled("darkMode")) {
-  logger.info("Dark mode enabled");
-}
+  if (!entry) {
+    res.writeHead(404, { "Content-Type": "text/html" });
+    res.end(renderPage({ type: "text", props: { value: "Not found" } }, { title: "404" }));
+    return;
+  }
 
-// i18n
-logger.info(`Locale: ${i18n.locale}`);
-logger.info(`Login label: ${i18n.t("auth.login")}`);
+  const schema = entry.page.view(sampleData[url] ?? {});
+  const html = renderPage(schema, { title: entry.title });
 
-// Cache example
-cache.set("app:started", Date.now(), 3600);
-
-// Events
-events.on("app.ready", () => {
-  logger.info(`Ready on http://${targetsConfig.web.host}:${targetsConfig.web.port}`);
+  res.writeHead(200, { "Content-Type": "text/html" });
+  res.end(html);
 });
 
-events.emit("app.ready", {});
+const { port, host } = targetsConfig.web;
+server.listen(port, host, () => {
+  logger.info(`Ready on http://${host}:${port}`);
+  logger.info("Routes: /, /quote, /login, /invoices");
+});
