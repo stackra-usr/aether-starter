@@ -1,9 +1,7 @@
 # Packages
 
-Demo packages showcasing Aether features.
+Demo packages.
 
-| Package | Features |
-|---------|----------|
-| `example/` | Rules, typed inputs |
-| `ui/` | Forms, tables, lists |
-| `dashboard/` | Widgets, grids, stats |
+| Package | Archetype | Kind folders |
+|---------|-----------|--------------|
+| `commerce/` | domain | contracts, pages, rules, queries, widgets |

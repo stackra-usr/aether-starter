@@ -2,9 +2,7 @@
   "extends": "@aether/typescript-config/base",
   "include": [],
   "references": [
-    { "path": "packages/example" },
-    { "path": "packages/ui" },
-    { "path": "packages/dashboard" },
+    { "path": "packages/commerce" },
     { "path": "apps/example" }
   ]
 }

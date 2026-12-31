@@ -5,19 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "node --experimental-strip-types src/server.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@aether/host-web": "*",
-    "@example/commerce": "workspace:*",
-    "@example/ui": "workspace:*",
-    "@example/dashboard": "workspace:*"
+    "@example/commerce": "workspace:*"
   },
   "devDependencies": {
     "@aether/typescript-config": "*",
-    "@aether/vitest-config": "*",
-    "typescript": "^5.8.0",
-    "vitest": "^3.0.0"
+    "typescript": "^5.8.0"
   }
 }

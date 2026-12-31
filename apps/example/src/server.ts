@@ -1,11 +1,13 @@
-import { QuotePage, ShippingRule } from "@example/commerce";
-import { ContactPage, OrdersPage } from "@example/ui";
-import { DashboardPage } from "@example/dashboard";
+import { QuotePage, OrdersPage, ShippingRule, OrdersQuery, ShippingBadge } from "@example/commerce";
 
-const pages = [DashboardPage, QuotePage, ContactPage, OrdersPage];
+const pages = [QuotePage, OrdersPage];
 const rules = [ShippingRule];
+const queries = [OrdersQuery];
+const widgets = [ShippingBadge];
 
 console.log("Aether example app");
 console.log("Pages:", pages.map((p) => p.route).join(", "));
 console.log("Rules:", rules.length);
+console.log("Queries:", queries.length);
+console.log("Widgets:", widgets.length);
 console.log("Ready on http://localhost:3000");

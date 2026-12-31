@@ -1,0 +1,53 @@
+{
+  "name": "@example/commerce",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Commerce domain: shipping, quotes, orders.",
+  "keywords": ["commerce", "aether", "example"],
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#contracts/*": ["./src/contracts/*", "./src/contracts/*.ts"],
+    "#pages/*": ["./src/pages/*", "./src/pages/*.ts"],
+    "#rules/*": ["./src/rules/*", "./src/rules/*.ts"],
+    "#queries/*": ["./src/queries/*", "./src/queries/*.ts"],
+    "#widgets/*": ["./src/widgets/*", "./src/widgets/*.ts"]
+  },
+  "exports": {
+    ".": {
+      "@aether/source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./contracts": {
+      "@aether/source": "./src/contracts/index.ts",
+      "types": "./dist/contracts.d.mts",
+      "default": "./dist/contracts.mjs"
+    }
+  },
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint .",
+    "test": "vitest run",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "clean": "rm -rf dist coverage .turbo"
+  },
+  "dependencies": { "@aether/core": "*" },
+  "devDependencies": {
+    "@aether/typescript-config": "*",
+    "@aether/vitest-config": "*",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": { "node": ">=24.0.0" },
+  "aether": {
+    "kind": "package",
+    "tier": "domain",
+    "category": "commerce",
+    "summary": "Commerce domain with shipping rules, quote pages, and order queries."
+  }
+}
