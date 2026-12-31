@@ -2,24 +2,18 @@
   "name": "aether-starter",
   "version": "0.0.1",
   "private": true,
-  "description": "Aether starter template.",
+  "description": "Aether starter — example package and unified app.",
   "packageManager": "pnpm@10.34.10",
   "engines": { "node": ">=24" },
   "scripts": {
-    "dev": "pnpm --filter @aether/host-web dev",
-    "build": "turbo run build",
+    "dev": "pnpm --filter @example/app dev",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint",
-    "test": "turbo run test"
+    "build": "turbo run build"
   },
   "devDependencies": {
     "turbo": "^2.5.0",
     "typescript": "^5.8.0"
   },
   "license": "MIT",
-  "author": "Aether",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/stackra-usr/aether-starter.git"
-  }
+  "author": "Aether"
 }

@@ -1,6 +1,40 @@
 # Aether Starter
 
-Runnable monorepo skeleton for an Aether project.
+Example package and unified app. Framework packages live in the [Aether repo](https://github.com/stackra-usr/aether).
+
+## Structure
+
+```
+aether-starter/
+├── packages/
+│   └── example/              your domain package
+│       ├── package.json
+│       └── src/
+│           ├── index.ts
+│           ├── quote.page.ts
+│           └── shipping.rule.ts
+│
+├── apps/
+│   └── example/              unified app (one source, all targets)
+│       ├── package.json
+│       └── src/
+│           └── server.ts
+│
+├── package.json
+├── pnpm-workspace.yaml
+└── turbo.json
+```
+
+## What lives where
+
+| This repo | Aether repo |
+|-----------|-------------|
+| `packages/example` — your domain | `@aether/core` |
+| `apps/example` — your app | `@aether/host-web` |
+| | `@aether/host-desktop` |
+| | `@aether/host-mobile` |
+| | `@aether/typescript-config` |
+| | tooling packages |
 
 ## Run
 
@@ -12,66 +46,10 @@ pnpm dev
 
 Open http://localhost:3000
 
-## Required structure
-
-```
-aether-starter/
-├── package.json              root scripts + packageManager
-├── pnpm-workspace.yaml       packages/*, packages/tooling/*, hosts/*
-├── turbo.json                dev, typecheck, build tasks
-├── tsconfig.base.json        shared compiler baseline
-├── .npmrc
-├── .nvmrc
-├── .gitignore
-│
-├── packages/
-│   ├── core/                 @aether/core
-│   │   ├── package.json
-│   │   ├── tsconfig.json
-│   │   └── src/index.ts      define.*, Result, SchemaNode
-│   │
-│   └── commerce/             example domain
-│       ├── package.json
-│       ├── tsconfig.json
-│       └── src/
-│           ├── index.ts
-│           └── quote/
-│               ├── quote.page.ts
-│               └── shipping.rule.ts
-│
-├── hosts/
-│   └── web/                  thin web host (runnable)
-│       ├── package.json
-│       ├── tsconfig.json
-│       └── src/
-│           ├── server.ts     node:http entry
-│           ├── index.ts
-│           └── render.ts
-│
-└── packages/tooling/         configs (typescript, oxlint, vitest, …)
-```
-
-## Optional (placeholders)
-
-```
-hosts/desktop/                thin desktop host
-hosts/mobile/                 thin mobile host
-assets/                       brand assets
-.github/                      issue + PR templates
-```
-
-## What runs today
-
-| Command | Result |
-|---------|--------|
-| `pnpm install` | Workspace installs |
-| `pnpm typecheck` | Typechecks core, commerce, host-web |
-| `pnpm dev` | Starts web host on :3000 |
-
-## Authoring surface
+## Authoring
 
 ```ts
-// packages/commerce/src/quote/shipping.rule.ts
+// packages/example/src/shipping.rule.ts
 import { define, ok } from "@aether/core";
 
 export const ShippingRule = define.rule({
@@ -84,22 +62,25 @@ export const ShippingRule = define.rule({
 ```
 
 ```ts
-// packages/commerce/src/quote/quote.page.ts
+// packages/example/src/quote.page.ts
 import { define } from "@aether/core";
 
 export const QuotePage = define.page({
   route: "/quote",
   intent: "Show a shipping quote.",
   view() {
-    return { type: "column", children: [
-      { type: "text", props: { value: "Shipping" } },
-      { type: "text-input", props: { name: "subtotal" } },
-      { type: "button", props: { label: "Get quote" } },
-    ]};
+    return {
+      type: "column",
+      children: [
+        { type: "text", props: { value: "Shipping" } },
+        { type: "text-input", props: { name: "subtotal" } },
+        { type: "button", props: { label: "Get quote" } },
+      ],
+    };
   },
 });
 ```
 
 ## Docs
 
-Framework design: https://github.com/stackra-usr/aether
+Framework: https://github.com/stackra-usr/aether
