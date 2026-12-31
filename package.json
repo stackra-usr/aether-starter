@@ -2,19 +2,29 @@
   "name": "aether-starter",
   "version": "0.0.1",
   "private": true,
+  "description": "Official starter template for Aether.",
+  "license": "MIT",
+  "author": "stackra-usr",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stackra-usr/aether-starter.git"
+  },
   "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "pnpm --filter web dev",
-    "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean && rm -rf node_modules"
   },
   "devDependencies": {
-    "typescript": "^5.8.0",
-    "@types/node": "^24.0.0"
-  },
-  "packageManager": "pnpm@10.0.0",
-  "engines": {
-    "node": ">=24.0.0"
+    "@types/node": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
   }
 }
