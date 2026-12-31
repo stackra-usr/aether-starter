@@ -1,13 +1,22 @@
 /**
  * Feature flags configuration.
+ * Uses @aether/features.
  */
-export default {
-  /** Enable experimental features. */
+import { createFeatures } from "@aether/features";
+
+export const features = createFeatures({
   experimental: false,
-
-  /** Enable analytics. */
   analytics: false,
-
-  /** Enable dark mode. */
   darkMode: true,
+});
+
+export default {
+  /** Check if a feature is enabled. */
+  isEnabled: (name: string) => features.isEnabled(name),
+
+  /** Enable a feature. */
+  enable: (name: string) => features.enable(name),
+
+  /** Disable a feature. */
+  disable: (name: string) => features.disable(name),
 };

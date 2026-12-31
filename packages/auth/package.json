@@ -3,7 +3,6 @@
   "version": "0.0.1",
   "private": true,
   "description": "Auth domain: login, users, sessions.",
-  "keywords": ["auth", "aether", "example"],
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -19,7 +18,7 @@
     "./contracts": { "@aether/source": "./src/contracts/index.ts", "types": "./dist/contracts.d.mts", "default": "./dist/contracts.mjs" }
   },
   "scripts": { "build": "tsdown", "typecheck": "tsc --noEmit", "test": "vitest run" },
-  "dependencies": { "@aether/core": "*" },
+  "dependencies": { "@aether/core": "*", "@aether/validation": "*", "@aether/events": "*" },
   "devDependencies": { "@aether/typescript-config": "*", "typescript": "^5.8.0" },
-  "aether": { "kind": "package", "tier": "domain", "category": "auth", "summary": "Auth domain with login, users, and sessions." }
+  "aether": { "kind": "package", "tier": "domain", "category": "auth", "summary": "Auth domain." }
 }

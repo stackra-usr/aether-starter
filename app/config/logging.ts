@@ -1,16 +1,19 @@
 /**
  * Logging configuration.
+ * Uses @aether/env for environment variables.
  */
+import { env, envBool } from "@aether/env";
+
 export default {
-  /** Log level: debug, info, warn, error. */
-  level: "info",
+  /** Log level. */
+  level: env("LOG_LEVEL", "info") as "debug" | "info" | "warn" | "error",
 
   /** Log to console. */
-  console: true,
+  console: envBool("LOG_CONSOLE", true),
 
   /** Log to file. */
-  file: false,
+  file: envBool("LOG_FILE", false),
 
   /** Log file path. */
-  filePath: "./logs/app.log",
+  filePath: env("LOG_FILE_PATH", "./logs/app.log"),
 };

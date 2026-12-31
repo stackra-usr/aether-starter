@@ -1,8 +1,9 @@
 /**
  * Email validation rule.
- * Checks email format.
+ * Uses @aether/validation.
  */
 import { define, ok, err } from "@aether/core";
+import { isEmail } from "@aether/validation";
 
 export const ValidateEmailRule = define.rule({
   owner: "auth",
@@ -13,7 +14,6 @@ export const ValidateEmailRule = define.rule({
    * @returns Ok with email if valid, err otherwise.
    */
   run(email: string) {
-    const valid = email.includes("@") && email.includes(".");
-    return valid ? ok(email) : err("Invalid email");
+    return isEmail(email) ? ok(email) : err("Invalid email");
   },
 });

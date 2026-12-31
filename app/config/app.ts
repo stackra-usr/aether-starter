@@ -1,26 +1,25 @@
 /**
  * App configuration.
- * Core identity and behavior settings.
+ * Uses @aether/env for environment variables.
  */
+import { env, envBool } from "@aether/env";
+
 export default {
   /** Application name. */
-  name: "example",
+  name: env("APP_NAME", "example"),
 
   /** Application version. */
-  version: "0.0.1",
+  version: env("APP_VERSION", "0.0.1"),
 
-  /** Environment: development, staging, production. */
-  env: "development",
+  /** Environment. */
+  env: env("APP_ENV", "development"),
 
   /** Debug mode. */
-  debug: true,
+  debug: envBool("APP_DEBUG", true),
 
   /** Default locale. */
-  locale: "en",
-
-  /** Fallback locale. */
-  fallbackLocale: "en",
+  locale: env("APP_LOCALE", "en"),
 
   /** Timezone. */
-  timezone: "UTC",
+  timezone: env("APP_TIMEZONE", "UTC"),
 };

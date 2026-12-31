@@ -1,20 +1,22 @@
 /**
  * Auth configuration.
- * Authentication and session settings.
+ * Uses @aether/env for environment variables.
  */
+import { env, envNumber, envBool } from "@aether/env";
+
 export default {
   /** Auth enabled. */
-  enabled: true,
+  enabled: envBool("AUTH_ENABLED", true),
 
   /** Session duration in seconds. */
-  sessionDuration: 86400,
+  sessionDuration: envNumber("AUTH_SESSION_DURATION", 86400),
 
   /** Login route. */
-  loginRoute: "/login",
+  loginRoute: env("AUTH_LOGIN_ROUTE", "/login"),
 
   /** Redirect after login. */
-  redirectAfterLogin: "/",
+  redirectAfterLogin: env("AUTH_REDIRECT_AFTER_LOGIN", "/"),
 
   /** Redirect after logout. */
-  redirectAfterLogout: "/login",
+  redirectAfterLogout: env("AUTH_REDIRECT_AFTER_LOGOUT", "/login"),
 };
