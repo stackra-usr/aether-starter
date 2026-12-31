@@ -1,3 +1,8 @@
 packages:
   - "packages/*"
   - "hosts/*"
+
+catalog:
+  "@types/node": 24.10.1
+  turbo: 2.5.8
+  typescript: 5.8.3
