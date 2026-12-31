@@ -1,14 +1,12 @@
 /**
  * Queue configuration.
  */
-import { env, envNumber } from "../src/env";
+import { env, envNumber } from "@aether/contracts";
 
 export default {
   default: env("QUEUE_DRIVER", "sync"),
   connections: {
-    sync: {
-      driver: "sync",
-    },
+    sync: { driver: "sync" },
     redis: {
       driver: "redis",
       host: env("REDIS_HOST", "localhost"),

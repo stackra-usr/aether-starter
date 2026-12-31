@@ -1,7 +1,7 @@
 /**
  * Feature flags configuration.
  */
-import { envBool } from "../src/env";
+import { envBool } from "@aether/contracts";
 
 export default {
   flags: {

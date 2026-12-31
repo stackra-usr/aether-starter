@@ -1,7 +1,7 @@
 /**
  * Target configuration.
  */
-import { env, envNumber } from "../src/env";
+import { env, envNumber } from "@aether/contracts";
 
 export default {
   web: {

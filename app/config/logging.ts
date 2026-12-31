@@ -1,7 +1,7 @@
 /**
  * Logging configuration.
  */
-import { env } from "../src/env";
+import { env } from "@aether/contracts";
 
 export default {
   default: env("LOG_CHANNEL", "console"),

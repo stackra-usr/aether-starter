@@ -1,7 +1,7 @@
 /**
  * App configuration.
  */
-import { env, envBool } from "../src/env";
+import { env, envBool } from "@aether/contracts";
 
 export default {
   name: env("APP_NAME", "example"),

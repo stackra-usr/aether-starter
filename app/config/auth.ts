@@ -1,7 +1,7 @@
 /**
  * Auth configuration.
  */
-import { env, envNumber, secret } from "../src/env";
+import { env, envNumber, secret } from "@aether/contracts";
 
 export default {
   session: {

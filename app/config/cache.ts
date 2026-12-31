@@ -1,14 +1,12 @@
 /**
  * Cache configuration.
  */
-import { env, envNumber } from "../src/env";
+import { env, envNumber } from "@aether/contracts";
 
 export default {
   default: env("CACHE_DRIVER", "memory"),
   stores: {
-    memory: {
-      driver: "memory",
-    },
+    memory: { driver: "memory" },
     redis: {
       driver: "redis",
       host: env("REDIS_HOST", "localhost"),
