@@ -1,0 +1,47 @@
+---
+description: Aether starter rules
+globs: ["**/*.ts", "**/*.tsx"]
+---
+
+# Aether Starter
+
+Example app using Aether framework.
+
+## Rules
+
+1. Import from `@aether/contracts` for types and env
+2. Import from `@aether/ui` for schema primitives
+3. Pages return `SchemaNode`
+4. Rules return `Result<T>`
+5. Config uses `env()`, `secret()` from contracts
+
+## Page example
+
+```ts
+import { column, heading, text, button } from "@aether/ui";
+import type { SchemaNode } from "@aether/contracts";
+
+export const MyPage = {
+  route: "/my-page",
+  intent: "Description",
+  view(): SchemaNode {
+    return column(
+      heading("Title"),
+      text("Content"),
+      button("Action", "action", "primary"),
+    );
+  },
+};
+```
+
+## Config example
+
+```ts
+import { env, envNumber, secret } from "@aether/contracts";
+
+export default {
+  name: env("APP_NAME", "example"),
+  port: envNumber("WEB_PORT", 3000),
+  secret: secret("SESSION_SECRET"),
+};
+```

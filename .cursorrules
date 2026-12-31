@@ -1,0 +1,7 @@
+# Aether Starter
+
+Example app. Import from @aether/contracts and @aether/ui.
+
+- Pages use primitives from @aether/ui
+- Config uses env(), secret() from @aether/contracts
+- Rules return Result<T>
